@@ -14,8 +14,8 @@ data/ios_raw_dataset/**/*
 !data/ios_raw_dataset/
 !data/ios_raw_dataset/testing_data/
 
-data/csv/**
-!data/csv/.gitkeep
-!data/csv
+data/csv/**/*
+!data/csv/**/.gitkeep
+
 
 .env
