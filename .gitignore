@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+data/ios_raw_dataset/**/*
+!data/ios_raw_dataset/**/.gitkeep
+!data/ios_raw_dataset/
+!data/ios_raw_dataset/testing_data/
+
+.env
