@@ -7,4 +7,15 @@ requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.4.6",
     "pandas>=3.0.3",
+    "scikit-learn>=1.6",
+    "matplotlib>=3.10",
+    "seaborn>=0.13",
+    "joblib>=1.4",
+    "imbalanced-learn>=0.14.1",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+smote = [
+    "imbalanced-learn>=0.12",
 ]

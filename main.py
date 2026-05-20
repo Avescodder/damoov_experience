@@ -1,37 +1,49 @@
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TRAIN_CSV = os.path.join(BASE_DIR, "data", "csv", "processed_driving_data.csv")
+TEST_CSV = os.path.join(BASE_DIR, "data", "csv", "processed_driving_test_data.csv")
+OUTPUT_DIR = os.path.join(BASE_DIR, "outputs")
+
+
+from services.model_trainer import DrivingModelTrainer
+from utils.metrics import full_evaluation
 from services.data_prep import parse_driving_data
-from config import PROCESSED_TEST_DATA_SAVE_NAME, PROCESSED_DATA_SAVE_NAME, TEST_DATA_FOLDER, DATA_FOLDER, WINDOW_SIZE_SEC, STRIDE_SEC
+from config import *
 
-class DataProcessing:
+def main():
+    parse_driving_data(DATA_FOLDER, PROCESSED_DATA_SAVE_NAME, WINDOW_SIZE_SEC, STRIDE_SEC)
+    parse_driving_data(TEST_DATA_FOLDER, PROCESSED_TEST_DATA_SAVE_NAME, WINDOW_SIZE_SEC, STRIDE_SEC)
 
-    def __init__(self):
-        self.processed_test_data_save_name = PROCESSED_TEST_DATA_SAVE_NAME
-        self.processed_data_save_name = PROCESSED_DATA_SAVE_NAME
-        self.test_data_folder = TEST_DATA_FOLDER
-        self.data_folder = DATA_FOLDER
-        self.window_size_sec = WINDOW_SIZE_SEC
-        self.stride_sec = STRIDE_SEC
 
-    def _process(self, folder, save_name, window_size_sec, stride_sec):
-        return parse_driving_data(folder, save_name, window_size_sec, stride_sec)
+    trainer = DrivingModelTrainer(
+        n_estimators=200,
+        max_depth=18,
+        random_state=42,
+        use_smote=True,       
+    )
 
-    def processing_test_data(self):
-        return self._process(
-            self.test_data_folder,
-            self.processed_test_data_save_name,
-            self.window_size_sec,
-            self.stride_sec
-        )
+    trainer.train(TRAIN_CSV)
 
-    def processing_data(self):
-        return self._process(
-            self.data_folder,
-            self.processed_data_save_name,
-            self.window_size_sec,
-            self.stride_sec
-        )
-    
-preprocessed_data = DataProcessing()
-processing_test_data = preprocessed_data.processing_test_data()
-processing_data = preprocessed_data.processing_data()
-print(processing_data)
-print(processing_test_data)
+
+    trainer.save_model()
+
+    evaluator = DrivingModelTrainer()
+    evaluator.load_model()
+
+    test_df = DrivingModelTrainer.load_data(TEST_CSV)
+    X_test, y_test = DrivingModelTrainer.split_xy(test_df)
+
+    y_pred = evaluator.predict(X_test)
+    y_proba = evaluator.predict_proba(X_test)
+
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    full_evaluation(
+        y_true=y_test,
+        y_pred=y_pred,
+        y_proba=y_proba,
+        output_dir=OUTPUT_DIR,
+    )
+
+
+if __name__ == "__main__":
+    main()
