@@ -5,24 +5,9 @@ import joblib
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
-from imblearn.over_sampling import SMOTE
 
+from services.data_prep import FEATURE_COLUMNS, TARGET_COLUMN
 
-FEATURE_COLUMNS = [
-    "accel_mean",
-    "accel_max",
-    "accel_min",
-    "accel_std",
-    "lat_mean",
-    "lat_max",
-    "lat_std",
-    "speed_mean",
-    "speed_delta",
-    "gyro_mean",
-    "gyro_max",
-]
-
-TARGET_COLUMN = "target_label"
 DEFAULT_MODEL_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
 DEFAULT_MODEL_NAME = "driving_event_rf_model.joblib"
 
@@ -81,6 +66,8 @@ class DrivingModelTrainer:
 
         if self.use_smote:
             try:
+                from imblearn.over_sampling import SMOTE
+
                 smote = SMOTE(random_state=self.random_state)
                 X, y = smote.fit_resample(X, y)
                 print(f"Resampled to {len(y)} samples.")
@@ -121,8 +108,17 @@ class DrivingModelTrainer:
         train_acc = self.pipeline.score(X, y)
         print(f"Training accuracy (sanity check): {train_acc:.4f}")
 
+        self.print_feature_importances()
         print("\nTraining complete.")
         return self
+
+    def print_feature_importances(self, top_n: int = 10):
+        self._check_trained()
+        importances = self.pipeline.named_steps["clf"].feature_importances_
+        order = np.argsort(importances)[::-1][:top_n]
+        print("\nTop feature importances:")
+        for rank, i in enumerate(order, 1):
+            print(f"  {rank:>2}. {FEATURE_COLUMNS[i]:<16} {importances[i]:.3f}")
 
     def predict(self, X):
         self._check_trained()

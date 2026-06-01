@@ -8,10 +8,11 @@ from sklearn.metrics import (
     classification_report,
     confusion_matrix,
     accuracy_score,
+    balanced_accuracy_score,
+    f1_score,
 )
 
-
-CLASS_NAMES = ["Normal", "Braking", "Acceleration", "Cornering"]
+from services.data_prep import CLASS_NAMES
 
 
 def print_classification_report(y_true, y_pred, class_names=None):
@@ -26,7 +27,9 @@ def print_classification_report(y_true, y_pred, class_names=None):
     )
     print("CLASSIFICATION REPORT")
     print(report_str)
-    print(f"Overall Accuracy : {accuracy_score(y_true, y_pred):.4f}")
+    print(f"Overall Accuracy   : {accuracy_score(y_true, y_pred):.4f}")
+    print(f"Balanced Accuracy  : {balanced_accuracy_score(y_true, y_pred):.4f}")
+    print(f"Macro F1           : {f1_score(y_true, y_pred, average='macro'):.4f}")
 
     return report_dict
 

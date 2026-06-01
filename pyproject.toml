@@ -1,7 +1,7 @@
 [project]
 name = "damoov"
 version = "0.1.0"
-description = "Add your description here"
+description = "Detect driving events (braking / acceleration / cornering) from iOS phone telemetry."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -13,9 +13,4 @@ dependencies = [
     "joblib>=1.4",
     "imbalanced-learn>=0.14.1",
     "scipy>=1.17.1",
-]
-
-[project.optional-dependencies]
-smote = [
-    "imbalanced-learn>=0.12",
 ]
